@@ -1,0 +1,231 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vy · Week 2 Homework and Self-study Games</title>
+<style>
+:root{--bg:#FBF4EF;--card:#fff;--ink:#2a2233;--mut:#6d6378;--pri:#6a58d8;--ok:#2e9e5b;--no:#d9534f;--ln:#e8dccf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.5 "Trebuchet MS",Verdana,Tahoma,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--ln);padding:10px 18px;display:flex;align-items:center;gap:14px}
+header b{font-size:22px}#hud{color:var(--mut);font-size:18px;margin-left:auto}#xp{height:6px;background:#eee;position:absolute;left:0;right:0;bottom:0}#bar{height:6px;background:var(--pri);width:0}
+#menuBtn{font-size:24px;background:none;border:0;cursor:pointer}#menu{display:none;position:absolute;right:14px;top:56px;background:#fff;border:1px solid var(--ln);border-radius:12px;padding:8px;box-shadow:0 8px 24px #0002}#menu.open{display:block}#menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 14px;font:inherit;cursor:pointer;border-radius:8px}#menu button:hover{background:#f3edff}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.hero{background:linear-gradient(135deg,#efe8ff,#ffe9dc);border-radius:20px;padding:18px 24px;margin-bottom:18px}.tg{font-size:14px;letter-spacing:.1em;color:var(--pri);font-weight:700}.hero h1{margin:.2em 0;font-size:34px}
+.day{background:var(--card);border:2px solid var(--ln);border-radius:20px;padding:14px 18px;margin-bottom:16px}.day.full{border-color:var(--ok)}.day h3{margin:0;font-size:24px}.hint{color:var(--mut);margin:.2em 0 .6em;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{text-align:left;background:#faf7ff;border:2px solid #ddd3f5;border-radius:16px;padding:12px 14px;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:4px}.card:hover{border-color:var(--pri)}.card.done{background:#eefaf2;border-color:var(--ok)}.card span{font-size:16px;color:var(--mut)}.card em{font-style:normal;color:var(--pri);font-size:17px}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top h2{margin:0 0 0 8px;font-size:26px}.nav{font:inherit;font-size:18px;padding:8px 14px;border-radius:12px;border:2px solid #ddd3f5;background:#fff;cursor:pointer}
+.play{background:#fff;border:2px solid var(--ln);border-radius:20px;padding:20px 24px}.q{font-size:26px;font-weight:700;margin:.3em 0 .7em}.prog{color:var(--mut);margin:.3em 0;font-size:18px}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.opt{font:inherit;font-size:22px;padding:10px 16px;border-radius:14px;border:2px solid #ddd3f5;background:#faf7ff;cursor:pointer}.opt:hover{border-color:var(--pri)}.opt.on{background:#e6defc;border-color:var(--pri)}.opt.ok{background:#d9f5d0;border-color:var(--ok)}.opt.no{background:#ffd9d9;border-color:var(--no)}.opt:disabled{opacity:.9}.opt.wide{display:block;width:100%;text-align:left;font-size:20px}.opt i{color:var(--pri);font-style:normal;font-weight:700}
+.stack{display:flex;flex-direction:column;gap:8px;margin:10px 0}.lined{min-height:60px;border:2px dashed #cfc4ee;border-radius:14px;padding:8px}.line{min-height:64px;border:2px dashed #cfc4ee;border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.line.ok{border-color:var(--ok);background:#eefaf2}.line.no{border-color:var(--no)}
+input[type=text],textarea{width:100%;font:inherit;font-size:22px;padding:10px 14px;border-radius:12px;border:2px solid #ddd3f5}input.ok{background:#d9f5d0}input.no{background:#ffd9d9}textarea{resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.big{font:inherit;font-size:20px;padding:10px 20px;border-radius:14px;border:0;background:var(--pri);color:#fff;cursor:pointer;margin:6px 8px 6px 0}.big.alt{background:#fff;color:var(--pri);border:2px solid var(--pri)}
+.fb{min-height:1.5em;font-weight:700}.timer{font-size:44px;font-weight:800;color:var(--pri)}.checks label{display:block;margin:6px 0;font-size:20px}.checks input{width:22px;height:22px;vertical-align:middle}
+.model{background:#fff7e0;border:2px solid #f1d48a;border-radius:14px;padding:12px 16px;margin-top:10px}.item{border-bottom:1px solid var(--ln);padding:10px 0}.result{text-align:center;padding:20px}.result h2{font-size:40px}
+#codeBox{display:none;position:fixed;inset:0;background:#fbf4efee;z-index:20;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px;text-align:center}#codeBox input{max-width:340px;text-align:center}
+</style></head><body>
+<header><b>Vy · Week 2 games</b><span id="hud"></span><button id="menuBtn" title="Menu">☰</button><div id="xp"><div id="bar"></div></div>
+<div id="menu"><button id="mHub">🎮 Games</button><button id="mRev">⚑ Review list</button><button id="mSend">📨 Submit</button><button id="mSave">⬇ Save my results</button><button id="mFull">⛶ Full screen</button><button id="mCode">Change my name</button><button id="mReset">↺ Reset (new start)</button></div></header>
+<div id="codeBox"><h2>Type your full name</h2><p>Your results stay on this device under your name.</p><input id="codeIn" type="text" maxlength="40" placeholder="Your full name"><button class="big" id="codeGo">Start</button></div>
+<main id="app"></main>
+<script>
+const DAYS=[
+{id:'wed',date:'Wed 30 Dec',title:'Warm-up: transport words',note:'Before Session 8. About 50 minutes.',missions:[
+ {id:'w_flash',name:'Phrase Flash',type:'mc',desc:'Read the meaning. Pick the word.',gen:'def',set:'T'},
+ {id:'w_gap',name:'Gap Rush',type:'mc',desc:'Pick the word that fits the sentence.',items:[
+  ['Thousands of ___ travel from the suburbs into the city every morning.','commuters',['congestion','marginally','negligible']],
+  ['Traffic ___ is worst at rush hour.','congestion',['per capita','radical','marginally']],
+  ['In a ___ suburb, there is no bus or train.','car-dependent',['negligible','per capita','pedestrianise']],
+  ['Many cities ___ their old centres so that people can walk safely.','pedestrianise',['commuter','negligible','marginally']],
+  ['The car ___ rate rose from 20% to 45% in ten years.','ownership',['negligible','radical','virtually']],
+  ['Sales rose ___, from 2,000 to 2,010.','marginally',['radical','congestion','car-dependent']],
+  ['The difference was ___: it changed nothing for anyone.','negligible',['marginally','car-dependent','pedestrianise']],
+  ['Many scientists ___ cheaper public transport as the best answer.','advocate',['commuter','radical','per capita']],
+  ['The mayor proposed a ___ plan: no private cars in the centre at all.','radical',['marginally','per capita','pedestrianise']],
+  ['Qatar has a high income ___.','per capita',['congestion','negligible','advocate']],
+  ['Unemployment stayed ___ 5.0% and 5.1% all year.','between',['among','through','during']]]},
+ {id:'w_radar',name:'Reaction Radar',type:'match',desc:'Match 6 words with their meanings. Beat your time.',set:'T'},
+ {id:'w_err',name:'Error Hunt',type:'mc',desc:'One sentence is correct. Find it.',items:[
+  ['Which sentence is correct?','The number of cars is rising.',['The number of cars are rising.','The numbers of car is rising.']],
+  ['Which sentence is correct?','Each sector employs many people.',['Each sector employ many people.','Each sectors employs many people.']],
+  ['Which sentence is correct?','The factory created 20 million jobs.',['The factory created 20 millions jobs.','The factory created 20 millions of jobs.']],
+  ['Which sentence is correct?','Between 1990 and 2000, bus use declined.',['Between 1990 and 2000, bus use has declined.','Between 1990 and 2000, bus use decline.']],
+  ['Which sentence is correct?','The figure increased by 10%.',['The figure increased of 10%.','The figure increased with 10%.']],
+  ['Which sentence is correct?','It accounted for 25% of all journeys.',['It accounted 25% of all journeys.','It accounted of 25% of all journeys.']],
+  ['Which sentence is correct?','Trains were the least popular option.',['Trains was the least popular option.','Trains were the least popularly option.']]]},
+ {id:'w_build',name:'Sentence Builder',type:'build',desc:'Tap the chunks in natural English order.',items:[
+  'Many people drive alone,|which|causes serious congestion|in the city centre.',
+  'If buses were cheaper,|more commuters|would leave|their cars at home.',
+  'Not only does traffic|waste time,|but it also|pollutes the air.',
+  'Overall,|car ownership rose|in all three countries.',
+  'The government should|encourage people|to use|public transport.']},
+ {id:'w_voice',name:'Voice Mission',type:'voice',desc:'Record a 60-second Part 3 answer. Listen back. Tick the checklist.',
+  q:'Why is traffic so heavy in big cities?',frame:'ANSWER with a reason, REASON 2, EXAMPLE, RESULT, LINK.',
+  check:['I started with a planned pause (Well, / To be honest,)','I gave two different reasons','I used a which-clause once','I used one word from today','I finished my last sentence'],
+  model:'Well, I would say the main reason is that many suburbs are car-dependent, so families have no real choice. Besides, most offices are concentrated in the centre. For example, thousands of commuters use the same roads at rush hour, so even a small accident can block a whole district. As a result, journeys take far longer, which also wastes money and fuel. That said, better buses could ease the problem, so I think the government should invest in them first.'}
+]},
+{id:'fri',date:'Fri 1 Jan',title:'Green words',note:'After Session 8. About 45 minutes.',missions:[
+ {id:'f_flash',name:'Phrase Flash',type:'mc',desc:'Read the meaning. Pick the word.',gen:'def',set:'G'},
+ {id:'f_gap',name:'Gap Rush',type:'mc',desc:'Pick the word that fits the sentence.',items:[
+  ['Too much fishing can ___ the number of fish in the sea.','deplete',['mitigate','landfill','single-use']],
+  ['Protecting forests also protects ___.','biodiversity',['landfill','renewable','deplete']],
+  ['Trees can ___ the effects of heat in cities.','mitigate',['deplete','landfill','single-use']],
+  ['Solar and wind are ___ sources of energy.','renewable',['landfill','deplete','biodiversity']],
+  ['Coal and oil are ___.','fossil fuels',['landfill','biodiversity','carbon footprint']],
+  ['Most of our rubbish ends up in ___.','landfill',['biodiversity','mitigate','renewable']],
+  ['A ___ cup is thrown away after one drink.','single-use',['renewable','biodiversity','mitigate']],
+  ['Flying adds a lot to your ___.','carbon footprint',['landfill','biodiversity','single-use']]]},
+ {id:'f_spell',name:'Spell Strike',type:'type',desc:'Read the meaning. Type the word. The first letter is given.',items:[
+  ['a place where waste is buried','landfill',['landfill'],'l_______'],
+  ['to use so much of something that little remains','deplete',['deplete'],'d______'],
+  ['made to be used only once','single-use',['single-use','single use'],'s_____-___'],
+  ['the variety of living things in a place','biodiversity',['biodiversity'],'b___________'],
+  ['that can be used again and again without running out','renewable',['renewable'],'r________'],
+  ['the carbon dioxide caused by a person, company or activity','carbon footprint',['carbon footprint'],'c_____ f________'],
+  ['coal, oil and gas','fossil fuels',['fossil fuels','fossil fuel'],'f_____ f____'],
+  ['to make something less serious or harmful','mitigate',['mitigate'],'m_______']]},
+ {id:'f_radar',name:'Reaction Radar',type:'match',desc:'Match 6 words with their meanings. Beat your time.',set:'G'}
+]},
+{id:'sat',date:'Sat 2 Jan',title:'Law words and Part 3 order',note:'About 50 minutes.',missions:[
+ {id:'s_gap',name:'Gap Rush',type:'mc',desc:'Pick the word that fits the sentence.',items:[
+  ['New ___ bans single-use plastic bags.','legislation',['impair','deter','curb']],
+  ['Shops that give away free bags will be ___ with a fine.','penalised',['deterred','enforced','curbed']],
+  ['High parking fees ___ people from driving into the centre.','deter',['enforce','penalise','dispose of']],
+  ['A ban means little if the police do not ___ it.','enforce',['impair','legislation','deter']],
+  ['Cities want to ___ emissions from traffic.','curb',['deter','enforce','legislation']],
+  ['Factories must ___ chemical waste safely.','dispose of',['legislation','deter','impair']],
+  ['Governments should ___ for protecting the environment.','bear responsibility',['dispose of responsibility','deter responsibility','penalise responsibility']],
+  ['Too much noise can ___ your ability to concentrate.','impair',['legislation','enforce','bear']]]},
+ {id:'s_spell',name:'Spell Strike',type:'type',desc:'Read the meaning. Type the word. The first letter is given.',items:[
+  ['laws made by a government','legislation',['legislation'],'l__________'],
+  ['to punish someone, often with a fine','penalise',['penalise','penalize'],'p_______'],
+  ['to make someone decide not to do something','deter',['deter'],'d____'],
+  ['to make sure people obey a law','enforce',['enforce'],'e______'],
+  ['to control and reduce something','curb',['curb'],'c___'],
+  ['to get rid of something in a proper way','dispose of',['dispose of'],'d______ o_'],
+  ['to be the person who must take care of something','bear responsibility',['bear responsibility'],'b___ r_____________'],
+  ['to damage something so that it works less well','impair',['impair'],'i_____']]},
+ {id:'s_sort',name:'Part Sorter',type:'order',desc:'Tap the sentences in the order of a 60-second Part 3 answer.',labels:['ANSWER','REASON 1','REASON 2','EXAMPLE','RESULT','LINK'],items:[
+  'Well, I think governments bear more responsibility than individuals, because they have the power to make large-scale changes.',
+  'One person can use less plastic, but it makes little difference if factories keep producing it.',
+  'Besides, many people are willing to help, but they have no real choice, for instance when there is no recycling bin near their home or the bus is too slow.',
+  'For example, if a government puts a tax on plastic bags, shops stop giving them away, and most people start bringing their own.',
+  'As a result, there is far less rubbish on the streets, which also saves money on cleaning.',
+  'That said, individuals still need to do small things, like turning off lights, so I think both are important, but the government should take the lead.']},
+ {id:'s_part',name:'Which Part?',type:'mc',desc:'Which part of a Part 3 answer is this sentence?',opts:['ANSWER','REASON','EXAMPLE','RESULT','LINK'],items:[
+  ['I would say governments should spend more, mainly because good public transport benefits everybody.','ANSWER',[]],
+  ['For one thing, a reliable bus network lets people without cars reach work and school.','REASON',[]],
+  ['Besides, fewer cars on the road means cleaner air for the whole city.','REASON',[]],
+  ['For example, when a city adds a new metro line, many commuters leave their cars at home.','EXAMPLE',[]],
+  ['As a result, journeys become quicker, which also helps local shops.','RESULT',[]],
+  ['That said, the money has to be spent carefully, so I think investment should go first to the busiest routes.','LINK',[]]]},
+ {id:'s_voice',name:'Voice Mission',type:'voice',desc:'Record a 60-second Part 3 answer. Listen back. Tick the checklist.',
+  q:'Who is more responsible for protecting the environment: individuals or governments?',frame:'ANSWER, REASON 1, REASON 2, EXAMPLE, RESULT, LINK.',
+  check:['I started with Well, / To be honest,','I used bear responsibility or take the lead','I used one if / once sentence','I used a which-clause once','I finished my last sentence'],
+  model:'Well, I think governments bear more responsibility than individuals, because they have the power to make large-scale changes. One person can use less plastic, but it makes little difference if factories keep producing it. Besides, many people are willing to help, but they have no real choice, for instance when there is no recycling bin near their home. For example, if a government puts a tax on plastic bags, shops stop giving them away, and most people start bringing their own. As a result, there is far less rubbish on the streets, which also saves money on cleaning. That said, individuals still need to do small things, so I think both matter, but the government should take the lead.'}
+]},
+{id:'sun',date:'Sun 3 Jan',title:'Introduction and Boss round',note:'About 55 minutes.',missions:[
+ {id:'u_intro',name:'Intro Builder',type:'build',desc:'Tap the chunks to build a Task 2 introduction.',items:[
+  'In some cities,|private cars, trucks and motorbikes|are not allowed in the centre|on certain days,|and people are asked|to use public transport instead.|I believe|the benefits are greater|than the drawbacks,|because the air becomes cleaner|and the streets become safer|for pedestrians.',
+  'In some countries,|shops are no longer allowed|to give customers|disposable carrier bags.|I believe|the advantages are greater|than the disadvantages,|because this policy reduces rubbish|and protects wildlife|in rivers and seas.']},
+ {id:'u_lab',name:'Upgrade Lab',type:'mc',desc:'Choose the better sentence.',items:[
+  ['Which sentence uses a hedge?','Most people tend to drive more than they need to.',['All people drive too much.','People drive too much always.']],
+  ['Which sentence uses a which-clause correctly?','Traffic is heavy, which causes pollution.',['Traffic is heavy, which it causes pollution.','Traffic is heavy, which is cause pollution.']],
+  ['Which sentence adds a concession correctly?','Although it causes some inconvenience, the benefits are greater.',['Although it causes some inconvenience, but the benefits are greater.','Despite it causes some inconvenience, the benefits are greater.']],
+  ['Which sentence uses the best word partner?','Governments should bear responsibility for protecting forests.',['Governments should carry responsibility of protecting forests.','Governments should make responsibility to protect forests.']],
+  ['Which sentence has a condition and a result?','Once a government introduces legislation, shops stop giving bags away.',['Once a government introduces legislation, shops stopped to give bags.','Once a government will introduce legislation, shops stop giving bags.']]]},
+ {id:'u_write',name:'Writing Mission',type:'write',desc:'Write your own Task 2 introduction.',
+  q:'Some governments have banned single-use plastic bags in shops. Do the advantages outweigh the disadvantages?',
+  check:['OPEN: I paraphrased the question (no “banned”, no “single-use plastic bags”)','POSITION: I gave my extent and two reasons','I used ONE upgrade: hedge, which-clause or although','I checked verbs and plurals'],
+  model:'In some countries, shops are no longer allowed to give customers disposable carrier bags. I believe the advantages are greater than the disadvantages, because this policy reduces rubbish and protects wildlife in rivers and seas.'},
+ {id:'u_boss',name:'Memory Boss',type:'mc',desc:'12 mixed questions from the week. Win to earn the boss star.',gen:'boss'}
+]}
+];
+const WORDS={
+T:[['commuter','a person who travels to work every day'],['congestion','too many vehicles, so traffic cannot move well'],['pedestrianise','to close a street to cars so people can walk'],['car-dependent','needing a car for almost everything'],['ownership rate','the percentage of people who have something'],['per capita','for each person'],['marginally','by a very small amount'],['negligible','so small that it is not important'],['virtually unchanged','almost exactly the same'],['advocate','to publicly support an idea'],['radical','very big and complete (a change or plan)']],
+G:[['deplete','to use so much of something that little remains'],['biodiversity','the variety of living things in a place'],['mitigate','to make something less serious or harmful'],['carbon footprint','the carbon dioxide caused by a person, company or activity'],['renewable','that can be used again and again without running out'],['fossil fuels','coal, oil and gas'],['landfill','a place where waste is buried'],['single-use','made to be used only once']]};
+const $=s=>document.querySelector(s);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='on')e.onclick=v;else if(n==='cls')e.className=v;else e.setAttribute(n,v)}k.flat().forEach(x=>e.append(x));return e};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[.!?,]+$/,'').replace(/\s+/g,' ').trim();
+let code=localStorage.getItem('vy_w2_code')||'';
+let S=null,rec=null;
+const blank=()=>({xp:0,streak:0,best:0,done:{},wrong:{},text:{},checks:{}});
+function load(){try{S=JSON.parse(localStorage.getItem('vy_w2_'+code))}catch(e){S=null}S=S||blank()}
+function save(){try{localStorage.setItem('vy_w2_'+code,JSON.stringify(S))}catch(e){}hud()}
+function hud(){const lv=Math.floor(S.xp/150)+1;$('#hud').textContent=`Level ${lv} · ⭐ ${S.xp} XP · 🔥 ${S.streak} · ⚑ ${Object.keys(S.wrong).length} to review`;$('#bar').style.width=(S.xp%150)/150*100+'%'}
+function award(ok,id,label,answer){if(ok){S.streak++;S.best=Math.max(S.best,S.streak);S.xp+=10+(S.streak>=3?5:0)}else{S.streak=0;S.wrong[id]={q:label,a:answer}}save()}
+const API='https://script.google.com/macros/s/AKfycbzDDdrJohnNxyT6NjrLs_Hc7-Hk0jCc46PWWUULITD0vneKfLqRbH6ibnoSz3KmU1OB/exec',CLS='Vy',T0=Date.now();
+function send(row){if(!API||API.startsWith('__')||!code)return Promise.resolve(false);const q=JSON.parse(localStorage.getItem('q_'+CLS)||'[]');q.push(row);localStorage.setItem('q_'+CLS,JSON.stringify(q));return flush()}
+async function flush(){let q=JSON.parse(localStorage.getItem('q_'+CLS)||'[]');if(!q.length)return true;const left=[];for(const r of q){try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(r)})}catch(e){left.push(r)}}localStorage.setItem('q_'+CLS,JSON.stringify(left));return !left.length}
+function sendAll(){const rows=Object.entries(S.done).map(([g,r])=>({cls:CLS,name:code,game:g,score:r.score,total:r.total,stars:r.stars,xp:S.xp,minutes:Math.round((Date.now()-T0)/60000),ts:new Date().toISOString()}));if(!rows.length){alert('Play a game first.');return}const q=JSON.parse(localStorage.getItem('q_'+CLS)||'[]');rows.forEach(r=>q.push(r));localStorage.setItem('q_'+CLS,JSON.stringify(q));flush().then(ok=>alert(ok?'Submitted. Thank you!':'Could not submit. Check the internet and try again.'))}
+function finish(mid,score,total){const pct=total?score/total:1;const stars=pct>=.9?3:pct>=.7?2:1;const old=S.done[mid];if(!old){S.xp+=20}if(!old||stars>old.stars||(stars===old.stars&&score>=old.score))S.done[mid]={stars,score,total};save();send({cls:CLS,name:code,game:mid,score,total,stars,xp:S.xp,minutes:Math.round((Date.now()-T0)/60000),ts:new Date().toISOString()});return stars}
+const app=$('#app');
+function screen(title,back,body){app.textContent='';window.scrollTo(0,0);const top=el('div',{cls:'top'},el('button',{cls:'nav',on:back},'← Back'),el('button',{cls:'nav',on:hub},'🎮 Games'),el('h2',{},title));app.append(top,body)}
+function hub(){stopRec();app.textContent='';window.scrollTo(0,0);const w=el('div',{cls:'hubwrap'});
+ w.append(el('div',{cls:'hero'},el('span',{cls:'tg'},'WEEK 2 · 28 DEC – 3 JAN'),el('h1',{},'Vy, pick today’s games'),el('p',{},'Homework and self-study are in this one file. Each game has its own screen. Answers show only after you try. Your results stay on this device under your code.')));
+ DAYS.forEach(d=>{const dn=d.missions.filter(m=>S.done[m.id]).length;const c=el('section',{cls:'day'+(dn===d.missions.length?' full':'')},el('h3',{},`${d.date} · ${d.title}`),el('p',{cls:'hint'},`${d.note} ${dn}/${d.missions.length} games done`));
+  const row=el('div',{cls:'grid'});d.missions.forEach(m=>{const r=S.done[m.id];row.append(el('button',{cls:'card'+(r?' done':''),on:()=>openM(d,m)},el('b',{},m.name),el('span',{},m.desc),el('em',{},r?'★'.repeat(r.stars)+'☆'.repeat(3-r.stars)+` ${r.score}/${r.total}`:'not played')))});c.append(row);w.append(c)});
+ app.append(w);hud()}
+function openM(d,m){const back=hub;const T={mc:gMC,match:gMatch,type:gType,build:gBuild,order:gOrder,voice:gVoice,write:gWrite}[m.type];T(m,back)}
+function mcItems(m){if(m.gen==='def'){const W=WORDS[m.set];return shuffle(W).slice(0,10).map(w=>['Meaning: '+w[1],w[0],shuffle(W.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[0])])}
+ if(m.gen==='boss'){const all=[];DAYS.forEach(d=>d.missions.forEach(x=>{if(x.id.endsWith('_gap'))x.items.forEach(i=>all.push(i))}));return shuffle(all).slice(0,12)}
+ return shuffle(m.items)}
+function gMC(m,back){const items=mcItems(m);let i=0,score=0;const body=el('div',{cls:'play'});screen(m.name,back,body);
+ const draw=()=>{body.textContent='';if(i>=items.length){const st=finish(m.id,score,items.length);body.append(el('div',{cls:'result'},el('h2',{},`${'★'.repeat(st)} ${score}/${items.length}`),el('p',{},st===3?'Level up!':'Play again to get more stars.'),el('button',{cls:'big',on:()=>{items.splice(0,items.length,...mcItems(m));i=0;score=0;draw()}},'Play again'),el('button',{cls:'big',on:hub},'Back to games')));return}
+  const it=items[i];const opts=m.opts?[...m.opts]:shuffle([it[1],...it[2]]);body.append(el('p',{cls:'prog'},`Question ${i+1} of ${items.length}`),el('div',{cls:'q'},it[0]));
+  const fb=el('p',{cls:'fb'});const list=el('div',{cls:'opts'});let locked=false;
+  opts.forEach(o=>{const b=el('button',{cls:'opt'},o);b.onclick=()=>{if(locked)return;locked=true;const ok=o===it[1];if(ok)score++;b.classList.add(ok?'ok':'no');if(!ok)[...list.children].find(x=>x.textContent===it[1]).classList.add('ok');award(ok,m.id+i,it[0],it[1]);fb.textContent=ok?'✔ Correct.':'✘ The answer is: '+it[1];nx.style.display='inline-block'};list.append(b)});
+  const nx=el('button',{cls:'big',style:'display:none',on:()=>{i++;draw()}},i+1<items.length?'Next →':'Finish');body.append(list,fb,nx)};draw()}
+function gMatch(m,back){const W=WORDS[m.set];const body=el('div',{cls:'play'});screen(m.name,back,body);let timer=null;
+ const start=()=>{clearInterval(timer);body.textContent='';const pick=shuffle(W).slice(0,6);let sel=null,left=6,t=0,miss=0;const info=el('p',{cls:'fb'},'Time 0s');timer=setInterval(()=>{t++;info.textContent=`Time ${t}s · mistakes ${miss}`},1000);
+  const L=el('div',{cls:'opts'}),R=el('div',{cls:'opts'});
+  shuffle(pick).forEach(w=>{const b=el('button',{cls:'opt'},w[0]);b.onclick=()=>{if(b.disabled)return;[...L.children].forEach(x=>x.classList.remove('on'));b.classList.add('on');sel={b,w:w[0]}};L.append(b)});
+  shuffle(pick).forEach(w=>{const b=el('button',{cls:'opt'},w[1]);b.onclick=()=>{if(!sel||b.disabled)return;if(sel.w===w[0]){sel.b.disabled=b.disabled=true;sel.b.className=b.className='opt ok';award(true);sel=null;if(--left===0){clearInterval(timer);const sc=Math.max(0,6-miss);const st=finish(m.id,sc,6);info.textContent=`Done in ${t}s with ${miss} mistakes · ${'★'.repeat(st)}`;body.append(el('button',{cls:'big',on:start},'New round'),el('button',{cls:'big',on:hub},'Back to games'))}}else{miss++;award(false,m.id+w[0],w[0]+' = '+w[1],w[0])}};R.append(b)});
+  body.append(info,el('p',{cls:'hint'},'Tap a word on the left, then its meaning on the right.'),L,el('hr'),R)};start()}
+function gType(m,back){const items=m.items;let i=0,score=0;const body=el('div',{cls:'play'});screen(m.name,back,body);
+ const draw=()=>{body.textContent='';if(i>=items.length){const st=finish(m.id,score,items.length);body.append(el('div',{cls:'result'},el('h2',{},`${'★'.repeat(st)} ${score}/${items.length}`),el('button',{cls:'big',on:()=>{i=0;score=0;draw()}},'Play again'),el('button',{cls:'big',on:hub},'Back to games')));return}
+  const it=items[i];const inp=el('input',{type:'text',autocapitalize:'off',autocomplete:'off',spellcheck:'false',placeholder:it[3]});const fb=el('p',{cls:'fb'});let tries=0,over=false;
+  const nx=el('button',{cls:'big',style:'display:none',on:()=>{i++;draw()}},i+1<items.length?'Next →':'Finish');
+  const check=()=>{if(over||!inp.value.trim())return;tries++;const ok=it[2].some(a=>norm(a)===norm(inp.value));inp.className=ok?'ok':'no';if(ok){over=true;if(tries===1)score++;award(tries===1,m.id+i,it[0],it[1]);fb.textContent='✔ '+it[1];nx.style.display='inline-block'}else over=true;award(false,m.id+i,it[0],it[1]);fb.textContent='✘ The answer is: '+it[1];nx.style.display='inline-block'};
+  inp.onkeydown=e=>{if(e.key==='Enter')check()};
+  const show=()=>{if(over)return;over=true;award(false,m.id+i,it[0],it[1]);fb.textContent='Answer: '+it[1];nx.style.display='inline-block'};
+  body.append(el('p',{cls:'prog'},`Word ${i+1} of ${items.length}`),el('div',{cls:'q'},it[0]),inp,el('div',{cls:'row'},el('button',{cls:'big',on:check},'Check'),el('button',{cls:'big alt',on:show},'Show')),fb,nx);inp.focus()};draw()}
+function gBuild(m,back){const items=shuffle(m.items);let i=0,score=0;const body=el('div',{cls:'play'});screen(m.name,back,body);
+ const draw=()=>{body.textContent='';if(i>=items.length){const st=finish(m.id,score,items.length);body.append(el('div',{cls:'result'},el('h2',{},`${'★'.repeat(st)} ${score}/${items.length}`),el('button',{cls:'big',on:()=>{i=0;score=0;draw()}},'Play again'),el('button',{cls:'big',on:hub},'Back to games')));return}
+  const full=items[i],parts=full.split('|'),pool=el('div',{cls:'opts'}),line=el('div',{cls:'line'}),fb=el('p',{cls:'fb'});let tries=0,over=false;
+  const fill=()=>{pool.textContent='';line.textContent='';line.className='line';fb.textContent='';shuffle(parts.map((p,k)=>[p,k])).forEach(([p])=>{const b=el('button',{cls:'opt'},p);b.onclick=()=>{if(over)return;(b.parentNode===pool?line:pool).append(b)};pool.append(b)})};
+  const nx=el('button',{cls:'big',style:'display:none',on:()=>{i++;draw()}},i+1<items.length?'Next →':'Finish');
+  const check=()=>{if(over||pool.children.length)return;tries++;const ok=[...line.children].map(b=>b.textContent).join('|')===full;line.className='line '+(ok?'ok':'no');if(ok){over=true;if(tries===1)score++;award(tries===1,m.id+i,parts.join(' '),parts.join(' '));fb.textContent='✔ Good English order.';nx.style.display='inline-block'}else over=true;award(false,m.id+i,parts.join(' '),parts.join(' '));fb.textContent='✘ The answer is: '+parts.join(' ');nx.style.display='inline-block'};
+  const show=()=>{if(over)return;over=true;award(false,m.id+i,parts.join(' '),parts.join(' '));fb.textContent=parts.join(' ');nx.style.display='inline-block'};
+  fill();body.append(el('p',{cls:'prog'},`Sentence ${i+1} of ${items.length}`),pool,line,el('div',{cls:'row'},el('button',{cls:'big',on:check},'Check'),el('button',{cls:'big alt',on:fill},'Reset'),el('button',{cls:'big alt',on:show},'Show')),fb,nx)};draw()}
+function gOrder(m,back){const body=el('div',{cls:'play'});screen(m.name,back,body);let tries=0,over=false;const n=m.items.length;
+ const idx=shuffle(m.items.map((_,k)=>k));const pool=el('div',{cls:'stack'}),line=el('div',{cls:'stack lined'}),fb=el('p',{cls:'fb'});
+ const fill=()=>{pool.textContent='';line.textContent='';fb.textContent='';over=false;idx.forEach(k=>{const b=el('button',{cls:'opt wide','data-k':k},m.items[k]);b.onclick=()=>{if(over)return;(b.parentNode===pool?line:pool).append(b)};pool.append(b)})};
+ const reveal=()=>{[...line.children].forEach((b,pos)=>{if(!b.querySelector('i'))b.prepend(el('i',{},m.labels[pos]+' · '))})};
+ const check=()=>{if(pool.children.length||over)return;tries++;const got=[...line.children].map(b=>+b.dataset.k);const ok=got.every((k,p)=>k===p);if(ok){over=true;reveal();const sc=tries===1?n:Math.max(1,n-tries);const st=finish(m.id,sc,n);award(tries===1,m.id,'Part Sorter','order');fb.textContent=`✔ Right order. ${'★'.repeat(st)}`}else{over=true;const sc=1;finish(m.id,sc,n);award(false,m.id,'Part Sorter','order');line.textContent='';pool.textContent='';m.items.forEach((t,k)=>line.append(el('button',{cls:'opt wide'},el('i',{},m.labels[k]+' · '),t)));fb.textContent='✘ This is the right order.'}};
+ const show=()=>{over=true;line.textContent='';pool.textContent='';m.items.forEach((t,k)=>line.append(el('button',{cls:'opt wide'},el('i',{},m.labels[k]+' · '),t)));finish(m.id,1,n);award(false,m.id,'Part Sorter','order');fb.textContent='This is the order.'};
+ fill();body.append(el('p',{cls:'hint'},'Tap a sentence to move it down. Build the answer in order, from first to last.'),pool,el('p',{cls:'prog'},'Your answer:'),line,el('div',{cls:'row'},el('button',{cls:'big',on:check},'Check'),el('button',{cls:'big alt',on:fill},'Reset'),el('button',{cls:'big alt',on:show},'Show')),fb)}
+function stopRec(){try{if(rec&&rec.state!=='inactive')rec.stop()}catch(e){}}
+function gVoice(m,back){const body=el('div',{cls:'play'});screen(m.name,back,body);const out=el('div'),time=el('div',{cls:'timer'},'60');let iv=null,stream=null,recorded=false;
+ const stop=()=>{clearInterval(iv);stopRec();if(stream)stream.getTracks().forEach(t=>t.stop())};
+ const start=async()=>{stop();let left=60;time.textContent=left;iv=setInterval(()=>{time.textContent=--left;if(left<=0)stop()},1000);
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>ch.push(e.data);rec.onstop=()=>{const url=URL.createObjectURL(new Blob(ch,{type:rec.mimeType}));recorded=true;out.textContent='';out.append(el('audio',{controls:'',src:url}),el('a',{href:url,download:'Vy_'+m.id+'.'+(rec.mimeType.includes('mp4')?'m4a':'webm')},' Download recording'))};rec.start()}catch(e){out.textContent='No microphone here: speak aloud and record with your phone.'}};
+ const marks=S.checks[m.id]||{};const cl=el('div',{cls:'checks'});m.check.forEach((c,k)=>{const cb=el('input',{type:'checkbox'});cb.checked=!!marks[k];cb.onchange=()=>{marks[k]=cb.checked;S.checks[m.id]=marks;const cnt=Object.values(marks).filter(Boolean).length;if(cnt>=3){finish(m.id,cnt,m.check.length)}save()};cl.append(el('label',{},cb,' '+c))});
+ const mod=el('div',{cls:'model',style:'display:none'},m.model);
+ body.append(el('div',{cls:'q'},m.q),el('p',{cls:'hint'},'Frame: '+m.frame),time,el('div',{cls:'row'},el('button',{cls:'big',on:start},'● Record 60 s'),el('button',{cls:'big alt',on:stop},'■ Stop')),out,el('p',{cls:'prog'},'Tick what you really did (3 ticks finish the game):'),cl,el('button',{cls:'big alt',on:()=>mod.style.display='block'},'Show model answer'),mod)}
+function gWrite(m,back){const body=el('div',{cls:'play'});screen(m.name,back,body);const ta=el('textarea',{rows:'7',placeholder:'Write your introduction here.'});ta.value=S.text[m.id]||'';const wc=el('p',{cls:'prog'});
+ const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} words (aim for 40-55)`;S.text[m.id]=ta.value;if(n>=25){const c=Object.values(S.checks[m.id]||{}).filter(Boolean).length;if(c>=3)finish(m.id,c,m.check.length)}save()};ta.oninput=upd;
+ const marks=S.checks[m.id]||{};const cl=el('div',{cls:'checks'});m.check.forEach((c,k)=>{const cb=el('input',{type:'checkbox'});cb.checked=!!marks[k];cb.onchange=()=>{marks[k]=cb.checked;S.checks[m.id]=marks;upd()};cl.append(el('label',{},cb,' '+c))});
+ const mod=el('div',{cls:'model',style:'display:none'},m.model);const dl=el('button',{cls:'big alt',on:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([m.q+'\n\n'+ta.value],{type:'text/plain'})),download:'Vy_introduction.txt'});a.click()}},'Download my text');
+ const sh=el('button',{cls:'big alt',on:()=>{const n=ta.value.trim().split(/\s+/).filter(Boolean).length;if(n<25){wc.textContent='Write at least 25 words first, then the model opens.';return}mod.style.display='block'}},'Show model');
+ body.append(el('div',{cls:'q'},m.q),ta,wc,el('p',{cls:'prog'},'Checklist (3 ticks and 25 words finish the game):'),cl,el('div',{cls:'row'},dl,sh),mod);upd()}
+function review(){stopRec();const body=el('div',{cls:'play'});const ks=Object.keys(S.wrong);screen('Review list',hub,body);if(!ks.length)body.append(el('p',{},'Nothing to review yet.'));ks.forEach(k=>{const w=S.wrong[k];body.append(el('div',{cls:'item'},el('div',{},w.q),el('b',{},'→ '+w.a)))});
+ body.append(el('button',{cls:'big alt',on:()=>{S.wrong={};save();review()}},'Clear review list'))}
+function exportRes(){const blob=new Blob([JSON.stringify({code,date:new Date().toISOString(),xp:S.xp,best:S.best,done:S.done,wrong:S.wrong,text:S.text,checks:S.checks},null,1)],{type:'application/json'});const a=el('a',{href:URL.createObjectURL(blob),download:`Vy_week2_${code}.json`});a.click()}
+function resetAll(){if(!confirm('Reset all scores, answers, flags and written work for this code?'))return;S=blank();save();hub()}
+$('#menuBtn').onclick=()=>$('#menu').classList.toggle('open');
+$('#mHub').onclick=()=>{$('#menu').classList.remove('open');hub()};$('#mRev').onclick=()=>{$('#menu').classList.remove('open');review()};$('#mSave').onclick=()=>{$('#menu').classList.remove('open');exportRes()};$('#mReset').onclick=()=>{$('#menu').classList.remove('open');resetAll()};
+$('#mSend').onclick=()=>{$('#menu').classList.remove('open');sendAll()};$('#mFull').onclick=()=>{$('#menu').classList.remove('open');document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()};
+function start(){load();$('#codeBox').style.display='none';hub()}
+if(code){start()}else{$('#codeBox').style.display='flex';$('#codeGo').onclick=()=>{const v=$('#codeIn').value.trim().replace(/\s+/g,' ');if(!v)return;code=v;localStorage.setItem('vy_w2_code',code);start()}}
+$('#mCode').onclick=()=>{localStorage.removeItem('vy_w2_code');location.reload()};
+
+</script>
+</body></html>
