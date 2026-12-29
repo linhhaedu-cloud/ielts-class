@@ -120,7 +120,7 @@ const DAYS=[
   check:['I started with Well, / To be honest,','I used bear responsibility or take the lead','I used one if / once sentence','I used a which-clause once','I finished my last sentence'],
   model:'Well, I think governments bear more responsibility than individuals, because they have the power to make large-scale changes. One person can use less plastic, but it makes little difference if factories keep producing it. Besides, many people are willing to help, but they have no real choice, for instance when there is no recycling bin near their home. For example, if a government puts a tax on plastic bags, shops stop giving them away, and most people start bringing their own. As a result, there is far less rubbish on the streets, which also saves money on cleaning. That said, individuals still need to do small things, so I think both matter, but the government should take the lead.'}
 ]},
-{id:'sun',date:'Sun 3 Jan',title:'Introduction and Boss round',note:'About 55 minutes.',missions:[
+{id:'sun',date:'Sun 3 Jan',title:'Writing: introduction, body, conclusion and Boss round',note:'About 90 minutes: split it over two evenings.',missions:[
  {id:'u_intro',name:'Intro Builder',type:'build',desc:'Tap the chunks to build a Task 2 introduction.',items:[
   'In some cities,|private cars, trucks and motorbikes|are not allowed in the centre|on certain days,|and people are asked|to use public transport instead.|I believe|the benefits are greater|than the drawbacks,|because the air becomes cleaner|and the streets become safer|for pedestrians.',
   'In some countries,|shops are no longer allowed|to give customers|disposable carrier bags.|I believe|the advantages are greater|than the disadvantages,|because this policy reduces rubbish|and protects wildlife|in rivers and seas.']},
@@ -134,6 +134,35 @@ const DAYS=[
   q:'Some governments have banned single-use plastic bags in shops. Do the advantages outweigh the disadvantages?',
   check:['OPEN: I paraphrased the question (no “banned”, no “single-use plastic bags”)','POSITION: I gave my extent and two reasons','I used ONE upgrade: hedge, which-clause or although','I checked verbs and plurals'],
   model:'In some countries, shops are no longer allowed to give customers disposable carrier bags. I believe the advantages are greater than the disadvantages, because this policy reduces rubbish and protects wildlife in rivers and seas.'},
+ {id:'b_part',name:'Which Part?',type:'mc',desc:'Which part of a body paragraph is this sentence?',opts:['Point','Explain','Example','Link'],items:[
+  ['“The main advantage of this policy is that it reduces the amount of rubbish in the environment.”','Point',[]],
+  ['“Plastic bags are used for only a few minutes, but they can stay in rivers and soil for hundreds of years.”','Explain',[]],
+  ['“For example, when shops stop giving bags away, most customers bring their own cloth bags.”','Example',[]],
+  ['“As a result, less plastic ends up in landfill and in the sea, which protects wildlife.”','Link',[]],
+  ['“It is true that paper bags can be more expensive than plastic ones.”','Explain',[]],
+  ['“Therefore, the drawback is minor compared with the damage that plastic rubbish causes.”','Link',[]]]},
+ {id:'b_sort',name:'Paragraph Sorter',type:'order',desc:'Tap the four sentences in the order of a body paragraph.',
+  items:["The main advantage of this policy is that it reduces the amount of rubbish in the environment.", "Plastic bags are used for only a few minutes, but they can stay in rivers and soil for hundreds of years.", "For example, when shops stop giving bags away, most customers bring their own cloth bags, so far fewer bags are thrown away.", "As a result, less plastic ends up in landfill and in the sea, which protects wildlife."],labels:['Point','Explain','Example','Link']},
+ {id:'b_build',name:'Body Builder',type:'build',desc:'Tap the chunks to build the four body-paragraph sentences.',items:[
+  'The main advantage of this policy|is that it reduces|the amount of rubbish|in the environment.',
+  'Plastic bags are used|for only a few minutes,|but they can stay|in rivers and soil|for hundreds of years.',
+  'For example,|when shops stop giving bags away,|most customers bring|their own cloth bags,|so far fewer bags|are thrown away.',
+  'As a result,|less plastic ends up|in landfill and in the sea,|which protects wildlife.']},
+ {id:'b_write',name:'Body Mission',type:'write',min:70,aim:'70-100',desc:'Write one body paragraph: Point, Explain, Example, Link.',
+  q:'Some governments have banned disposable plastic bags in shops. Write ONE body paragraph about a different advantage: it changes people’s habits. Use: Point → Explain → Example → Link.',
+  check:['POINT: my first sentence names the advantage','EXPLAIN: my second sentence says why or how','EXAMPLE: I used a believable general case (not “in my town”)','LINK: my last sentence connects back to the question','I used ONE upgrade: hedge, which-clause or although','I checked verbs and plurals'],
+  model:'Another advantage of this policy is that it encourages people to change their habits. When customers have to pay for a bag or bring their own, they start to think before they buy things they do not need. For example, a shopper who carries a cloth bag every week will use it hundreds of times, which replaces hundreds of plastic bags. As a result, a small daily choice can lead to a lasting reduction in waste, and the habit often spreads to other products such as bottles and food packaging.'},
+ {id:'d_write',name:'Counter-argument Mission',type:'write',min:70,aim:'70-100',desc:'Write a paragraph about the disadvantage and answer it.',
+  q:'Write ONE body paragraph about the main disadvantage of banning plastic bags (for example, extra cost for small shops). Use: However, some people argue … → It is true that … → Nevertheless, … → Therefore, …',
+  check:['I started with However, some people argue …','I used It is true that … (concession)','I used Nevertheless or Although to turn the argument','My last sentence says the drawback is smaller than the advantage','I checked verbs and plurals'],
+  model:'However, some people argue that the policy creates extra costs for small shops. It is true that paper or cloth bags can be more expensive than plastic ones. Nevertheless, these costs are usually small, because many customers are willing to pay a little for a bag. For example, a small cafe that sells paper bags for a few cents can recover most of the cost, so its profit hardly changes. Therefore, the drawback is minor compared with the damage that plastic rubbish causes.'},
+ {id:'c_build',name:'Conclusion Builder',type:'build',desc:'Tap the chunks to build a conclusion.',items:[
+  'In conclusion,|although a ban may cause|some inconvenience for shops,|I believe the advantages|are greater than the disadvantages.',
+  'Governments should therefore|bear responsibility|for reducing plastic waste.']},
+ {id:'c_write',name:'Conclusion Mission',type:'write',min:25,aim:'25-40',desc:'Write a short conclusion.',
+  q:'Write the conclusion for the plastic-bag essay. Use: In conclusion, + although + your view (extent) + one recommendation with should.',
+  check:['I started with In conclusion,','I used although / while for a concession','I repeated my view with different words (not copied from the introduction)','I gave one recommendation with should'],
+  model:'In conclusion, although a ban may cause some inconvenience for shops, I believe the advantages are greater than the disadvantages. Governments should therefore bear responsibility for reducing plastic waste.'},
  {id:'u_boss',name:'Memory Boss',type:'mc',desc:'12 mixed questions from the week. Win to earn the boss star.',gen:'boss'}
 ]}
 ];
@@ -211,11 +240,11 @@ function gVoice(m,back){const body=el('div',{cls:'play'});screen(m.name,back,bod
  const mod=el('div',{cls:'model',style:'display:none'},m.model);
  body.append(el('div',{cls:'q'},m.q),el('p',{cls:'hint'},'Frame: '+m.frame),time,el('div',{cls:'row'},el('button',{cls:'big',on:start},'● Record 60 s'),el('button',{cls:'big alt',on:stop},'■ Stop')),out,el('p',{cls:'prog'},'Tick what you really did (3 ticks finish the game):'),cl,el('button',{cls:'big alt',on:()=>mod.style.display='block'},'Show model answer'),mod)}
 function gWrite(m,back){const body=el('div',{cls:'play'});screen(m.name,back,body);const ta=el('textarea',{rows:'7',placeholder:'Write your introduction here.'});ta.value=S.text[m.id]||'';const wc=el('p',{cls:'prog'});
- const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} words (aim for 40-55)`;S.text[m.id]=ta.value;if(n>=25){const c=Object.values(S.checks[m.id]||{}).filter(Boolean).length;if(c>=3)finish(m.id,c,m.check.length)}save()};ta.oninput=upd;
+ const upd=()=>{const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;wc.textContent=`${n} words (aim for ${m.aim||'40-55'})`;S.text[m.id]=ta.value;if(n>=(m.min||25)){const c=Object.values(S.checks[m.id]||{}).filter(Boolean).length;if(c>=3)finish(m.id,c,m.check.length)}save()};ta.oninput=upd;
  const marks=S.checks[m.id]||{};const cl=el('div',{cls:'checks'});m.check.forEach((c,k)=>{const cb=el('input',{type:'checkbox'});cb.checked=!!marks[k];cb.onchange=()=>{marks[k]=cb.checked;S.checks[m.id]=marks;upd()};cl.append(el('label',{},cb,' '+c))});
- const mod=el('div',{cls:'model',style:'display:none'},m.model);const dl=el('button',{cls:'big alt',on:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([m.q+'\n\n'+ta.value],{type:'text/plain'})),download:'Vy_introduction.txt'});a.click()}},'Download my text');
- const sh=el('button',{cls:'big alt',on:()=>{const n=ta.value.trim().split(/\s+/).filter(Boolean).length;if(n<25){wc.textContent='Write at least 25 words first, then the model opens.';return}mod.style.display='block'}},'Show model');
- body.append(el('div',{cls:'q'},m.q),ta,wc,el('p',{cls:'prog'},'Checklist (3 ticks and 25 words finish the game):'),cl,el('div',{cls:'row'},dl,sh),mod);upd()}
+ const mod=el('div',{cls:'model',style:'display:none'},m.model);const dl=el('button',{cls:'big alt',on:()=>{const a=el('a',{href:URL.createObjectURL(new Blob([m.q+'\n\n'+ta.value],{type:'text/plain'})),download:'Vy_'+m.id+'.txt'});a.click()}},'Download my text');
+ const sh=el('button',{cls:'big alt',on:()=>{const n=ta.value.trim().split(/\s+/).filter(Boolean).length;if(n<(m.min||25)){wc.textContent='Write at least '+(m.min||25)+' words first, then the model opens.';return}mod.style.display='block'}},'Show model');
+ body.append(el('div',{cls:'q'},m.q),ta,wc,el('p',{cls:'prog'},'Checklist (3 ticks and the word target finish the game):'),cl,el('div',{cls:'row'},dl,sh),mod);upd()}
 function review(){stopRec();const body=el('div',{cls:'play'});const ks=Object.keys(S.wrong);screen('Review list',hub,body);if(!ks.length)body.append(el('p',{},'Nothing to review yet.'));ks.forEach(k=>{const w=S.wrong[k];body.append(el('div',{cls:'item'},el('div',{},w.q),el('b',{},'→ '+w.a)))});
  body.append(el('button',{cls:'big alt',on:()=>{S.wrong={};save();review()}},'Clear review list'))}
 function exportRes(){const blob=new Blob([JSON.stringify({code,date:new Date().toISOString(),xp:S.xp,best:S.best,done:S.done,wrong:S.wrong,text:S.text,checks:S.checks},null,1)],{type:'application/json'});const a=el('a',{href:URL.createObjectURL(blob),download:`Vy_week2_${code}.json`});a.click()}
