@@ -290,7 +290,7 @@ function finishL(){clearInterval(tInt);try{$('aud').onpause=null;$('aud').pause(
 function introR(){
   stopTimer();$('ttl').textContent='Reading';
   app(`<div class="card"><h1>Reading</h1><p>Time: <b>60 minutes</b> for three passages (40 questions). There is no extra time to copy answers.</p>
-  <ul><li>The passage is on the left and the questions are on the right.</li><li>Select text, then right-click and choose <b>Highlight</b> (or press the Highlight button). Right-click a highlighted part and choose <b>Clear highlight</b>. The Clear button removes all highlights of the passage.</li><li>Ctrl+C / Ctrl+V works inside the test like the real computer test. Use <b>⚑ Review</b> to mark a question to come back to. The number bar at the bottom shows answered questions (blue) and flagged questions (orange outline).</li></ul>
+  <ul><li>The passage is on the left and the questions are on the right.</li><li>Select text in the passage, a question or an answer option, then right-click and choose <b>Highlight</b> (or press the Highlight button). Right-click a highlighted part and choose <b>Clear highlight</b>. The Clear button removes all highlights of the passage.</li><li>Ctrl+C / Ctrl+V works inside the test like the real computer test. Use <b>⚑ Review</b> to mark a question to come back to. The number bar at the bottom shows answered questions (blue) and flagged questions (orange outline).</li></ul>
   <p><button class="btn" id="go">Start Reading</button></p></div>`);
   $('go').onclick=()=>{S.phase='R';S.rpass=1;S.times.Rstart=Date.now();save();screen();startTimer(3600,finishR)};
 }
@@ -307,33 +307,42 @@ function renderR(){
   <div class="split"><div class="pl" id="pl"><p class="muted">You should spend about 20 minutes on Questions ${p===1?'1-13':p===2?'14-26':'27-40'}, which are based on Reading Passage ${p} below.</p><h2>${esc(P.title)}</h2>${P.paras.map(x=>'<p>'+esc(x)+'</p>').join('')}</div><div class="pr" id="pr">${q}</div></div>`);
   bindQ($('pr'));
   $('app').querySelectorAll('.tab').forEach(t=>t.onclick=()=>{S.rpass=+t.dataset.p;save();renderR()});
-  const pl=$('pl');
+  const pl=$('pl'),pr=$('pr');
   if(S.hl&&S.hl[p])pl.innerHTML=S.hl[p];
+  S.hlq=S.hlq||{};
+  const recs=()=>(S.hlq[p]=S.hlq[p]||[]);
+  // re-apply question-side highlights
+  recs().forEach(r=>{const root=r.q?pr.querySelector('[data-q="'+r.q+'"]')||pr:pr;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentNode.closest('mark.hl'))continue;const i=n.nodeValue.indexOf(r.t);if(i>=0){const rg=document.createRange();rg.setStart(n,i);rg.setEnd(n,i+r.t.length);const m=document.createElement('mark');m.className='hl';rg.surroundContents(m);break}}});
   const keepHl=()=>{S.hl=S.hl||{};S.hl[p]=pl.innerHTML;save()};
-  $('hl').onmousedown=e=>e.preventDefault();$('hc').onmousedown=e=>e.preventDefault();
+  const qOf=n=>{const e=(n.nodeType===3?n.parentNode:n).closest('[data-q]');return e?e.dataset.q:''};
   const doHl=()=>{
     const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const r=s.getRangeAt(0);
-    if(!pl.contains(r.commonAncestorContainer))return;
+    const pane=pl.contains(r.commonAncestorContainer)?pl:pr.contains(r.commonAncestorContainer)?pr:null;if(!pane)return;
     const w=document.createTreeWalker(r.commonAncestorContainer.nodeType===3?r.commonAncestorContainer.parentNode:r.commonAncestorContainer,NodeFilter.SHOW_TEXT);
-    const nodes=[];let n;while(n=w.nextNode()){if(r.intersectsNode(n)&&n.nodeValue.trim())nodes.push(n)}
-    if(r.commonAncestorContainer.nodeType===3&&!nodes.includes(r.commonAncestorContainer))nodes.push(r.commonAncestorContainer);
+    const nodes=[];let n;while(n=w.nextNode()){if(r.intersectsNode(n)&&n.nodeValue.trim()&&!n.parentNode.closest('mark.hl'))nodes.push(n)}
+    if(r.commonAncestorContainer.nodeType===3&&!nodes.includes(r.commonAncestorContainer)&&!r.commonAncestorContainer.parentNode.closest('mark.hl'))nodes.push(r.commonAncestorContainer);
     nodes.forEach(t=>{let a=0,b=t.nodeValue.length;if(t===r.startContainer)a=r.startOffset;if(t===r.endContainer)b=r.endOffset;if(b<=a)return;
-      const rg=document.createRange();rg.setStart(t,a);rg.setEnd(t,b);const m=document.createElement('mark');m.className='hl';try{rg.surroundContents(m)}catch(e){}});
+      const txt=t.nodeValue.slice(a,b);const q=pane===pr?qOf(t):'';
+      const rg=document.createRange();rg.setStart(t,a);rg.setEnd(t,b);const m=document.createElement('mark');m.className='hl';try{rg.surroundContents(m);if(pane===pr)recs().push({q,t:txt})}catch(e){}});
     s.removeAllRanges();keepHl();
   };
+  const clearMark=mk=>{const inPr=pr.contains(mk);if(inPr){const q=qOf(mk),t=mk.textContent;const L=recs();const i=L.findIndex(x=>x.q===q&&x.t===t);if(i>=0)L.splice(i,1)}mk.replaceWith(...mk.childNodes);(inPr?pr:pl).normalize();keepHl()};
+  $('hl').onmousedown=e=>e.preventDefault();$('hc').onmousedown=e=>e.preventDefault();
   $('hl').onclick=doHl;
   const cm=document.getElementById('cmenu')||(()=>{const d=document.createElement('div');d.id='cmenu';d.style.cssText='position:fixed;z-index:60;background:#fff;border:2px solid var(--blue);border-radius:10px;box-shadow:0 4px 0 var(--line);padding:4px;display:none';document.body.appendChild(d);return d})();
   const hideCm=()=>{cm.style.display='none'};
   document.addEventListener('mousedown',e=>{if(!cm.contains(e.target))hideCm()});
-  pl.oncontextmenu=e=>{
-    const mk=e.target.closest&&e.target.closest('mark.hl');const sel=getSelection();const has=sel.rangeCount&&!sel.isCollapsed&&pl.contains(sel.getRangeAt(0).commonAncestorContainer);
+  const onCtx=e=>{
+    if(e.target.closest&&e.target.closest('input,select,textarea'))return;
+    const mk=e.target.closest&&e.target.closest('mark.hl');const sel=getSelection();const has=sel.rangeCount&&!sel.isCollapsed&&(pl.contains(sel.getRangeAt(0).commonAncestorContainer)||pr.contains(sel.getRangeAt(0).commonAncestorContainer));
     if(!mk&&!has)return;e.preventDefault();
     cm.innerHTML='';const add=(t,f)=>{const b=document.createElement('button');b.className='btn sec sm';b.style.display='block';b.style.width='100%';b.textContent=t;b.onmousedown=ev=>ev.preventDefault();b.onclick=()=>{f();hideCm()};cm.appendChild(b)};
     if(has)add('Highlight',doHl);
-    if(mk)add('Clear highlight',()=>{mk.replaceWith(...mk.childNodes);pl.normalize();keepHl()});
+    if(mk)add('Clear highlight',()=>clearMark(mk));
     cm.style.left=Math.min(e.clientX,innerWidth-170)+'px';cm.style.top=e.clientY+'px';cm.style.display='block';
   };
-  $('hc').onclick=()=>{pl.querySelectorAll('mark.hl').forEach(m=>{m.replaceWith(...m.childNodes)});pl.normalize();keepHl()};
+  pl.oncontextmenu=onCtx;pr.oncontextmenu=onCtx;
+  $('hc').onclick=()=>{[pl,pr].forEach(x=>x.querySelectorAll('mark.hl').forEach(m=>{m.replaceWith(...m.childNodes)}));pl.normalize();pr.normalize();S.hlq[p]=[];keepHl()};
   $('fin').onclick=()=>{if(confirm('Finish Reading? You cannot come back.'))finishR()};
   pal();
 }
