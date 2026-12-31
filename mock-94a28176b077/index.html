@@ -451,8 +451,27 @@ function renderS(){
     $('en').onclick=async()=>{await recStop(3);S.rec3=false;save();finishExam()};
   }
 }
+const API='https://script.google.com/macros/s/AKfycbzDDdrJohnNxyT6NjrLs_Hc7-Hk0jCc46PWWUULITD0vneKfLqRbH6ibnoSz3KmU1OB/exec';
+async function sendToTeacher(){
+  if(QC||S.sentTeacher)return;
+  const sc=S.scores,a=S.auto||{},mins=m=>S.times[m[0]]&&S.times[m[1]]?Math.round((S.times[m[1]]-S.times[m[0]])/60000):0;
+  const base={cls:'Vy',name:S.name,xp:0,ts:new Date().toISOString()};
+  const ans=k=>ITEMS.filter(i=>i.sec===k).map(i=>(Array.isArray(i.n)?i.n.join('+'):i.n)+'='+(Array.isArray(getAns(i))?getAns(i).join('/'):(getAns(i)??''))+(markItem(i).pts===markItem(i).max?'':' [key '+(Array.isArray(i.key)?i.key.join('/'):i.key)+']')).join('; ');
+  const avg=(p,ks)=>{const v=ks.map(k=>a[p+k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length*2)/2:0};
+  const rows=[
+   Object.assign({game:'Mock1 Cam21T3 Listening raw/band '+sc.L.band+' | '+ans('L'),score:sc.L.raw,total:40,stars:sc.L.band,minutes:mins(['Lstart','Lend'])},base),
+   Object.assign({game:'Mock1 Cam21T3 Reading raw/band '+sc.R.band+' | '+ans('R'),score:sc.R.raw,total:40,stars:sc.R.band,minutes:mins(['Rstart','Rend'])},base),
+   Object.assign({game:'Mock1 Writing Task1 ('+wc(S.wr[1]||'')+' words, auto est) | '+(S.wr[1]||''),score:avg('w1_',['tr','cc','lr','gra']),total:9,stars:0,minutes:mins(['Wstart','Wend'])},base),
+   Object.assign({game:'Mock1 Writing Task2 ('+wc(S.wr[2]||'')+' words, auto est) | '+(S.wr[2]||''),score:avg('w2_',['tr','cc','lr','gra']),total:9,stars:0,minutes:mins(['Wstart','Wend'])},base)
+  ];
+  [1,2,3].forEach(p=>{const x=S.sp[p];rows.push(Object.assign({game:'Mock1 Speaking Part'+p+' ('+(x?x.sec:0)+' s, transcript by browser) | '+(x&&x.tx?x.tx:'(no transcript)'),score:p===1?avg('s_',['fc','lr','gra','p']):0,total:9,stars:0,minutes:0},base))});
+  rows.forEach(r=>{if(r.game.length>45000)r.game=r.game.slice(0,45000)});
+  let ok=true;
+  for(const r of rows){try{await fetch(API,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(r)})}catch(e){ok=false}}
+  S.sentTeacher=ok;save();return ok;
+}
 async function finishExam(){
-  S.times.Send=Date.now();S.scores=computeScores();computeAuto();S.phase='done';save();exportFile();screen();
+  S.times.Send=Date.now();S.scores=computeScores();computeAuto();S.phase='done';save();exportFile();screen();sendToTeacher().then(ok=>{S.sentMsg=ok?'Your answers were sent to your teacher.':'Could not send to your teacher: check the internet. The file saved on this computer is enough.';if(S.phase==='done'&&RV==='overview')results()});
 }
 function exportObj(){
   const items=ITEMS.map(it=>{const m=markItem(it);return {sec:it.sec,n:it.n,kind:it.kind,type:D.types[it.sec+','+it.kind][0],question:it.text,key:it.key,answer:getAns(it)??null,points:m.pts,max:m.max,flagged:!!S.flag[it.sec+first(it)]}});
@@ -585,7 +604,7 @@ function overview(){
   const overall=parts.every(x=>x!=null)?ieltsRound(parts.reduce((a,b)=>a+b,0)/4):null;
   const per=(o)=>Object.entries(o).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.pts}/${v.max}</td></tr>`).join('');
   const mins=(a,b)=>S.times[a]&&S.times[b]?Math.round((S.times[b]-S.times[a])/60000)+' min':'';
-  let h=`<div class="card"><h1>Your results, ${esc(S.name)}</h1><div class="res">
+  let h=`<div class="card"><h1>Your results, ${esc(S.name)}</h1>${S.sentMsg?'<p class="sticky-note">'+S.sentMsg+'</p>':''}<div class="res">
   <div class="score"><div>Listening</div><div class="b">${sc.L.band}</div><div>${sc.L.raw}/40</div></div>
   <div class="score"><div>Reading</div><div class="b">${sc.R.band}</div><div>${sc.R.raw}/40</div></div>
   <div class="score"><div>Writing</div><div class="b">${tb.W??'?'}</div><div>${tb.W!=null?(tb.est?'auto estimate':'teacher scored'):'waiting'}</div></div>
